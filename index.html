@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free monthly money planner for India: where to invest your salary, budget and loan tracker, 19 calculators, government schemes, FD rates and a 10-year net-worth forecast.">
+<meta name="theme-color" content="#0d1117">
+<title>Salary Compass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm night-time money desk — plain words, exact rupees
+   IDEA: the pay slip turned into a routing slip: where each rupee goes next month
+   PICTURE: the live salary split in the hero; the allocation strip and forecast fan in the app
+   COLOUR and TYPE: near-black slate, teal for growth, one coral accent; Sora + Inter
+   LAYOUT: landing (hero tool, numbers, features, guides) then a tabbed app */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#0d1117;--bg2:#121821;--card:#161d28;--card2:#1b2431;--line:#283344;--ink:#eef2f7;--mute:#9aa7b9;--pink:#ff6b4a;--teal:#3ec9b6;--ok:#4fd99a;--bad:#ff7b7b}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.kpi b,.brand,.btn,button{font-family:Sora,Inter,sans-serif}
+h1{font-size:clamp(36px,5.6vw,60px);line-height:1.04;margin:0;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+h3{font-size:19px;line-height:1.25;margin:28px 0 10px}
+a{color:var(--teal)}
+.wrap{max-width:1240px;margin:auto}
+.sub{color:var(--mute);margin:6px 0 20px;max-width:68ch}
+.sub.lg{font-size:clamp(17px,1.6vw,19px);color:#c3ccd9}
+header.top{position:sticky;top:0;z-index:6;background:rgba(13,17,23,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:19px;flex:none}
+.brand svg{width:30px;height:30px}
+.toplinks{display:flex;gap:4px;align-items:center;overflow-x:auto}
+.toplinks a{flex:none;color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:500;min-height:44px;display:flex;align-items:center}
+.toplinks a:hover,.toplinks a[aria-current=page]{color:var(--ink)}
+.toplinks a.cta{background:var(--pink);color:#160805;font-weight:600;padding:10px 16px}
+@media(max-width:700px){.toplinks a:not(.cta){display:none}}
+nav.tabs{display:none;position:sticky;top:65px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body.app nav.tabs{display:block}
+nav.tabs .scroll{display:flex;gap:4px;max-width:1240px;margin:auto;padding:8px max(5vw,16px)}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:500}
+nav.tabs a[aria-current=page]{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+main{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 56px}
+.view{display:none}.view.on{display:block}
+body:not(.app) #banner{display:none}
+.grid2{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+.grid2b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid2,.grid2b{grid-template-columns:minmax(0,1fr)}.first-sm{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,24px)}
+.card+.card{margin-top:16px}
+.big{font-size:clamp(38px,6vw,60px);line-height:1.02;font-weight:700;margin:2px 0 6px;white-space:nowrap;letter-spacing:-.02em}
+.lede{color:var(--mute);margin:0 0 6px}
+label.f{display:grid;gap:5px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--pink)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+input:hover,select:hover{border-color:#3a475b}
+textarea{min-height:120px;font-size:13px}
+input[type=number]{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button,.btn{font-weight:600;font-size:15px;min-height:44px;padding:9px 18px;border-radius:999px;border:1.5px solid #3a475b;background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.pri,.btn.pri{background:var(--pink);border-color:var(--pink);color:#160805}
+button.x{border:0;min-width:44px;padding:0;font-size:22px;color:var(--mute);justify-content:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .why{display:block;font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
+.strip{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:14px 0 8px;background:var(--line);gap:2px}
+.strip i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;line-height:1.15;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.note{border-left:3px solid var(--pink);padding:8px 12px;margin:10px 0;background:var(--bg2);border-radius:0 10px 10px 0;font-size:15px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--teal)}
+.bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{font-family:Inter,sans-serif;font-weight:500;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.y{background:var(--teal);border-color:var(--teal);color:#05201c;font-weight:600}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--pink);padding:10px 16px;border-radius:14px;margin-bottom:20px;font-size:15px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:120px}
+ul.src{padding-left:18px;font-size:14px}
+/* landing */
+.hero{position:relative;padding:clamp(12px,3vw,40px) 0 8px}
+.hero::before{content:"";position:absolute;z-index:-1;inset:-120px -30vw auto auto;width:70vw;height:620px;background:radial-gradient(closest-side,rgba(62,201,182,.20),transparent 70%),radial-gradient(closest-side at 30% 70%,rgba(255,107,74,.12),transparent 70%);pointer-events:none}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.quick{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;margin-top:28px;background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+@media(max-width:760px){.quick{grid-template-columns:minmax(0,1fr)}}
+.qlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin-top:6px}
+.qlist div{background:var(--bg2);border-radius:12px;padding:10px 12px;border-left:4px solid var(--c)}
+.qlist b{display:block;font-family:Sora,Inter,sans-serif;font-size:20px}
+.qlist span{font-size:13px;color:var(--mute)}
+.ticker{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 8px}
+.ticker div{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ticker b{display:block;font-family:Sora,Inter,sans-serif;font-size:22px;white-space:nowrap}
+.ticker span{font-size:13px;color:var(--mute)}
+.sect{margin-top:clamp(44px,6vw,80px)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:18px}
+.fcard{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.fcard:hover{border-color:var(--teal);transform:translateY(-2px)}
+.fcard svg{width:34px;height:34px;color:var(--teal);margin-bottom:10px}
+.fcard h3{margin:0 0 6px;font-size:18px}.fcard p{margin:0;color:var(--mute);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.steps .card h3{margin-top:0}
+.article{max-width:72ch}.article p,.article li{color:#d3dae5}.article h3{margin-top:30px}
+.ad{display:none;margin:28px 0;text-align:center}.ad.on{display:block}
+footer{border-top:1px solid var(--line);margin-top:20px}
+footer .wrap{padding:28px max(5vw,16px) 40px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav a{color:var(--mute);margin-right:18px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-size:13px;color:var(--mute)}.stack td:empty{display:none}.meter{grid-template-columns:6em minmax(0,1fr) 4em}nav.tabs{top:61px}}
+@media(prefers-reduced-motion:no-preference){.strip i{transition:width .45s ease}}
+@media(prefers-reduced-motion:reduce){.fcard{transition:none}.fcard:hover{transform:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+<a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#3ec9b6" stroke-width="2.5"/><path d="M16 5l4 11-4 11-4-11z" fill="#ff6b4a"/><path d="M16 16l4 0-4 11-4-11z" fill="#eef2f7" opacity=".9"/><circle cx="16" cy="16" r="2" fill="#0d1117"/></svg>Salary Compass</a>
+<div class="toplinks"><a href="#plan">Planner</a><a href="#calculators">Calculators</a><a href="#schemes">Schemes</a><a href="#rates">Rates</a><a href="#guides">Guides</a><a class="cta" href="#plan">Open my plan</a></div>
+</div></header>
+<nav class="tabs" aria-label="Planner sections"><div class="scroll">
+<a href="#plan">This month</a><a href="#budget">Budget &amp; loans</a><a href="#portfolio">Portfolio</a><a href="#forecast">Net-worth forecast</a><a href="#calculators">Calculators</a><a href="#goals">Freedom goals</a><a href="#schemes">Govt schemes</a><a href="#rates">Rates &amp; markets</a>
+</div></nav>
+<main>
+<div id="banner"></div>
+<section class="view" id="v-home">
+<div class="hero">
+<h1>Know where next month's <em>salary</em> should go.</h1>
+<p class="sub lg">A free monthly money planner for salaried people, families and groups in India. Budget, loans, FDs, SIPs, government schemes and a 10-year net-worth forecast, all in your browser. No sign-up.</p>
+<div class="row"><a class="btn pri" href="#plan">Build my full plan</a><a class="btn" href="#calculators">Try the calculators</a></div>
+<div class="card quick">
+<div>
+<label class="f">Take-home pay a month (₹)<input type="number" inputmode="numeric" id="q-s" value="85000"></label>
+<label class="f">Fixed costs + EMIs a month (₹)<input type="number" inputmode="numeric" id="q-c" value="52000"></label>
+<label class="f">Your age<input type="number" inputmode="numeric" id="q-a" value="29"></label>
+</div>
+<div id="q-out"></div>
+</div>
+</div>
+<div class="ticker" id="ticker"></div>
+<p class="small">Rates and prices checked 30 Nov 2026 — <a href="#rates">see all, with sources</a>.</p>
+<div class="ad" data-ad="home-top"></div>
+<div class="sect"><h2>Everything a monthly money check needs</h2><p class="sub">Eight tools that share one profile, so every number you enter once flows everywhere.</p>
+<div class="feat"><a class="fcard" href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M3 7l3-4h12l3 4"/><path d="M16 13h2"/></svg><h3>Your plan for next month</h3><p>Exact rupees for emergency fund, loan prepayment, SIPs, gold, PPF and the best FD — for one person, a family or a group.</p></a><a class="fcard" href="#budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><h3>Budget and loans</h3><p>Rent, bills, fees, fuel, maid, milk, groceries — needs vs wants, a 50/30/20 check, and which loan to kill first.</p></a><a class="fcard" href="#portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9"/><circle cx="12" cy="12" r="9"/></svg><h3>Portfolio and net worth</h3><p>Track FDs, funds, EPF, stocks, gold, crypto and land, and log your net worth every month.</p></a><a class="fcard" href="#forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-7 4 4 8-10"/><path d="M15 7h6v6"/></svg><h3>10-year forecast</h3><p>400 simulated market paths plus a trend model on your own history show where your net worth is heading.</p></a><a class="fcard" href="#calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg><h3>19 calculators</h3><p>SIP, step-up, ELSS, EPF, PPF, FD, RD, SWP, CAGR, gratuity, inflation, retirement, FIRE, EMI and more.</p></a><a class="fcard" href="#goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><h3>Freedom goals</h3><p>When your investments replace your salary, what package beats inflation, and how much capital passive income needs.</p></a><a class="fcard" href="#schemes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><h3>Government schemes</h3><p>SSY, SCSS, PPF, NSC, KVP, post office deposits, NPS, APY — with eligibility checked against your profile.</p></a><a class="fcard" href="#rates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><h3>Rates and markets</h3><p>FD rates at 24 banks, RD rates, inflation, repo, gold, Nifty and Bitcoin — dated and sourced.</p></a></div></div>
+<div class="sect"><h2>How it works</h2>
+<div class="steps">
+<div class="card"><h3>Tell it what comes in and goes out</h3><p class="small">Take-home pay for each earner, monthly expenses, running loans and what you already invest.</p></div>
+<div class="card"><h3>Get next month's plan</h3><p class="small">It fills your emergency fund, clears costly debt, uses tax room, then splits the rest by your age and risk comfort — naming the fund type, scheme or bank.</p></div>
+<div class="card"><h3>Watch it compound</h3><p class="small">Log your net worth monthly. The forecast and freedom goals update with your real progress.</p></div>
+</div></div>
+<div class="sect"><h2>Guides</h2><p class="sub">Short, plain-language reads on decisions the planner asks you to make.</p><div class="feat"><a class="fcard" href="#guide-ppf-elss"><h3>PPF or ELSS for your 80C?</h3><p>Guaranteed 7.1% tax-free, or market returns with a 3-year lock-in. How to choose.</p></a><a class="fcard" href="#guide-fd-ladder"><h3>FD ladders when rates may rise</h3><p>Why splitting deposits across 1, 2 and 3 years beats locking everything for five today.</p></a><a class="fcard" href="#guide-emergency-fund"><h3>How big should your emergency fund be?</h3><p>A simple rule for the number, and where to keep it so it earns and stays reachable.</p></a></div></div>
+<div class="ad" data-ad="home-bottom"></div>
+</section>
+<section class="view" id="v-guides"><h2>Guides</h2><p class="sub">Short, plain-language reads on decisions the planner asks you to make.</p><div class="feat"><a class="fcard" href="#guide-ppf-elss"><h3>PPF or ELSS for your 80C?</h3><p>Guaranteed 7.1% tax-free, or market returns with a 3-year lock-in. How to choose.</p></a><a class="fcard" href="#guide-fd-ladder"><h3>FD ladders when rates may rise</h3><p>Why splitting deposits across 1, 2 and 3 years beats locking everything for five today.</p></a><a class="fcard" href="#guide-emergency-fund"><h3>How big should your emergency fund be?</h3><p>A simple rule for the number, and where to keep it so it earns and stays reachable.</p></a></div></section>
+<section class="view article" id="v-guide-ppf-elss">
+<p class="small"><a href="#guides">Guides</a></p>
+<h2>PPF or ELSS for your 80C?</h2>
+<p>Both count toward the ₹1.5 lakh Section 80C deduction, but only under the old tax regime. On the new regime neither saves tax, so judge them purely on returns and lock-in.</p>
+<h3>PPF: certainty</h3>
+<p>The Public Provident Fund pays 7.1% for October–December 2026, compounded yearly and fully tax-free: no tax going in, none on interest, none on withdrawal. It is backed by the Government of India. The catch is time: the account runs 15 years, with only limited withdrawals before that.</p>
+<h3>ELSS: growth</h3>
+<p>An Equity Linked Savings Scheme is a diversified equity mutual fund with the shortest lock-in among 80C options: 3 years for each instalment. Returns follow the stock market, so they can beat PPF handsomely over 10+ years or lose money over 2–3. Long-term gains above ₹1.25 lakh a year are taxed.</p>
+<h3>A simple way to choose</h3>
+<ul><li>Goal under 5 years, or you lose sleep over market falls: PPF.</li><li>Goal 7+ years away and you can sit through a 30% fall: ELSS via monthly SIP.</li><li>Unsure: split it. Many people put the guaranteed part (EPF already counts) beside an ELSS SIP.</li></ul>
+<p class="small">Educational, not personalised advice. Rates as notified for Oct–Dec 2026.</p>
+<div class="ad" data-ad="guide"></div>
+</section>
+<section class="view article" id="v-guide-fd-ladder">
+<p class="small"><a href="#guides">Guides</a></p>
+<h2>FD ladders when rates may rise</h2>
+<p>The RBI raised the repo rate to 5.50% on 7 October 2026 and meets again on 4 December. With inflation at 6.09% in October and bank liquidity tightening, banks may lift deposit rates. Locking all your savings into a 5-year FD today means missing any rise.</p>
+<h3>What a ladder is</h3>
+<p>Split the money into equal parts with staggered maturities — say one-third each in 1-, 2- and 3-year FDs. Every year one deposit matures; you renew it for 3 years at whatever the rate is then. You always have money coming due, and you average into rate changes instead of betting on them.</p>
+<h3>Where to place each rung</h3>
+<ul><li>Large banks pay about 6.45–6.85% at their best tenures; small finance banks pay up to about 8.25% (rates as of 25 Nov 2026).</li><li>Deposit insurance (DICGC) covers up to ₹5 lakh per depositor per bank, interest included. Keep each bank under that.</li><li>FD interest is taxed at your slab. At 30% tax, a 6.6% FD keeps about 4.6% — below current inflation. Use FDs for safety and near-term goals, not for long-term growth.</li></ul>
+<p class="small">Educational, not personalised advice. Check the bank's own rate card before booking.</p>
+<div class="ad" data-ad="guide"></div>
+</section>
+<section class="view article" id="v-guide-emergency-fund">
+<p class="small"><a href="#guides">Guides</a></p>
+<h2>How big should your emergency fund be?</h2>
+<p>An emergency fund is money you never invest for growth. It exists so a job loss, hospital bill or urgent repair never forces you to break an FD early, sell shares in a crash or swipe a credit card at 40% interest.</p>
+<h3>The number</h3>
+<p>Aim for six months of essential outflow: expenses plus loan EMIs. Single, secure jobs can manage with four; a single-income family, self-employed work or dependent parents call for nine to twelve. If your EMIs are large, they matter most — missed EMIs damage your credit score fast.</p>
+<h3>Where to keep it</h3>
+<ul><li>One month in your savings account for instant access.</li><li>The rest in a sweep-in FD linked to that account, or a liquid mutual fund: both earn more than savings and can be reached in a day.</li><li>Not in stocks, crypto, PPF or long FDs with penalties.</li></ul>
+<h3>Building it</h3>
+<p>Salary Compass sends up to 40% of your free cash to this fund each month until it is full, then redirects that money to investments automatically.</p>
+<div class="ad" data-ad="guide"></div>
+</section>
+<section class="view article" id="v-about">
+<h2>About Salary Compass</h2>
+<p>Salary Compass is a free planning tool for salaried people in India. It turns your monthly pay, expenses and loans into a concrete plan for the coming month and shows where that path leads.</p>
+<p>Everything runs in your browser. There is no account, and your figures are stored only on your own device; we never receive them. Rates and market figures are researched from public sources and dated on the Rates page.</p>
+<p>Salary Compass is educational and does not give personalised investment, tax or legal advice. Returns are assumptions, not promises. Please confirm rates and eligibility with your bank, post office or a SEBI-registered adviser before investing.</p>
+<p>Contact: <span id="contact-mail">hello@yourdomain.com</span></p>
+</section>
+
+<section class="view" id="v-plan">
+<div class="grid2">
+<div class="card">
+<h2 style="font-size:24px">Your household</h2>
+<label class="f">Planning for<select data-s="mode"><option value="single">Just me</option><option value="family">My family</option><option value="group">A group pooling money</option></select></label>
+<table><thead><tr><th>Earning member</th><th class="n">Take-home / month (₹)</th><th></th></tr></thead><tbody id="members"></tbody></table>
+<div class="row"><button data-add="members">Add member</button></div>
+<div class="two" style="margin-top:14px">
+<label class="f">Age of main earner<input type="number" inputmode="numeric" data-s="age"></label>
+<label class="f">Emergency savings now (₹)<input type="number" inputmode="numeric" data-s="emerg"></label>
+</div>
+<label class="f">Comfort with risk<select data-s="risk"><option value="conservative">Conservative — protect capital</option><option value="moderate">Moderate — balanced growth</option><option value="aggressive">Aggressive — maximum growth</option></select></label>
+<div class="two">
+<label class="f">Income-tax regime<select data-s="regime"><option value="new">New regime</option><option value="old">Old regime</option></select></label>
+<label class="f">80C used this FY (₹)<input type="number" inputmode="numeric" data-s="c80"></label>
+</div>
+<label class="chk"><input type="checkbox" data-s="daughter"> Daughter under 10 (Sukanya Samriddhi)</label>
+<p class="small">Expenses and loans live on <a href="#budget">Budget</a>; current investments on <a href="#portfolio">Portfolio</a>. Everything saves in this browser.</p>
+</div>
+<div id="plan-out" class="first-sm"></div>
+</div>
+</section>
+
+<section class="view" id="v-budget">
+<h2>Monthly budget and loans</h2>
+<p class="sub">Every regular outflow, split into needs and wants. The advisor invests only what is left after these, your EMIs and SIPs you already run.</p>
+<div id="budget-out"></div>
+<div class="grid2b">
+<div class="card">
+<h3 style="margin-top:0">Monthly expenses</h3>
+<table class="stack"><thead><tr><th>Expense</th><th class="n">₹ / month</th><th>Type</th><th></th></tr></thead><tbody id="exp"></tbody></table>
+<div class="row"><button data-add="exp">Add expense</button></div>
+</div>
+<div id="save-out"></div>
+</div>
+<h3>Running loans</h3>
+<div class="card">
+<table class="stack"><thead><tr><th>Loan</th><th class="n">Outstanding (₹)</th><th class="n">Rate %</th><th class="n">EMI (₹)</th><th></th></tr></thead><tbody id="loans"></tbody></table>
+<div class="row"><button data-add="loans">Add loan</button></div>
+<div id="loan-out"></div>
+</div>
+</section>
+
+<section class="view" id="v-portfolio">
+<h2>Investments and net worth</h2>
+<p class="sub">What you own today and what you add every month. Monthly amounts here count as already committed when the advisor plans next month.</p>
+<div id="port-out"></div>
+<div class="card">
+<table class="stack"><thead><tr><th>Type</th><th>Name / where</th><th class="n">Current value (₹)</th><th class="n">Monthly SIP (₹)</th><th></th></tr></thead><tbody id="inv"></tbody></table>
+<div class="row"><button data-add="inv">Add investment</button></div>
+<p class="small">EPF is treated as deducted before take-home pay. Land and property count in net worth but not as income-producing in the freedom goals.</p>
+</div>
+<h3>Net-worth history</h3>
+<div class="card">
+<p class="small" style="margin-top:0">Log your net worth once a month. With three or more entries the forecast fits a trend line to your real progress.</p>
+<div class="row"><input type="month" id="nw-month" style="width:auto" aria-label="Month"><button class="pri" id="nw-log">Log current net worth</button></div>
+<div id="nw-list"></div>
+</div>
+<details class="card"><summary>Backup and restore</summary>
+<p class="small">Copy this text somewhere safe; paste it back to restore on any device.</p>
+<textarea id="bk" aria-label="Backup data"></textarea>
+<div class="row"><button id="bk-copy">Copy backup</button><button id="bk-load">Restore from text</button><span id="bk-msg" class="small"></span></div>
+</details>
+</section>
+
+<section class="view" id="v-forecast">
+<h2>Where your net worth is heading</h2>
+<p class="sub">Machine-learning style forecast: a Monte Carlo model runs 400 randomised market paths using each asset's expected return and volatility, with your SIPs, salary hikes and loan payoffs; a regression model fits your logged history. Shaded band = middle 80% of outcomes.</p>
+<div id="fc-kpis"></div>
+<div class="card"><div class="fig"><svg id="fan" role="img" aria-label="Projected net worth over 10 years"></svg></div>
+<div class="legend" style="margin-top:10px"><span><i class="dot" style="background:var(--teal);opacity:.35"></i>10th–90th percentile</span><span><i class="dot" style="background:var(--teal)"></i>Median</span><span><i class="dot" style="background:var(--mute)"></i>Median in today's money</span><span><i class="dot" style="background:var(--pink)"></i>Regression on your history</span></div></div>
+<div id="fc-reg"></div>
+<h3>Assumptions</h3>
+<div class="card"><div class="two">
+<label class="f">Equity return % / yr<input type="number" step="any" data-s="set.eq"></label>
+<label class="f">Debt / FD return %<input type="number" step="any" data-s="set.debt"></label>
+<label class="f">Gold return %<input type="number" step="any" data-s="set.gold"></label>
+<label class="f">Crypto return %<input type="number" step="any" data-s="set.crypto"></label>
+<label class="f">Land / property %<input type="number" step="any" data-s="set.land"></label>
+<label class="f">Salary hike % / yr<input type="number" step="any" data-s="set.hike"></label>
+<label class="f">Inflation %<input type="number" step="any" data-s="set.infl"></label>
+<label class="f">Emergency fund (months)<input type="number" step="any" data-s="set.ef"></label>
+</div>
+<label class="chk"><input type="checkbox" data-s="set.adv"> Include this month's advice as an ongoing monthly plan</label>
+<p class="small">Volatility used: equity 17%, gold 14%, crypto 65%, land 8%, debt 1.5%. EPF 8.25% and PPF 7.1% are near-fixed. Past patterns are no guarantee.</p>
+</div>
+</section>
+
+<section class="view" id="v-calculators">
+<h2>Calculators</h2>
+<p class="sub">Pick one. Results update as you type.</p>
+<div class="chips" id="calc-chips"></div>
+<div class="grid2"><div class="card" id="calc-form"></div><div id="calc-out" class="first-sm"></div></div>
+</section>
+
+<section class="view" id="v-goals">
+<h2>When does your money take over?</h2>
+<p class="sub">Uses your portfolio, monthly investing and the expected returns on the forecast tab. Passive income = liquid investments × safe withdrawal rate.</p>
+<div id="goal-rep"></div>
+<h3>Switching jobs: what package keeps up with inflation</h3>
+<div class="grid2">
+<div class="card">
+<div class="two">
+<label class="f">Current CTC (₹ / yr)<input type="number" inputmode="numeric" data-s="sw.ctc"></label>
+<label class="f">Years since last raise<input type="number" step="any" data-s="sw.yrs"></label>
+</div>
+<label class="f">Country inflation<select data-s="sw.cntry"><option value="in">India — CPI 6.09% (Oct 2026)</option><option value="custom">Another country / my own figure</option></select></label>
+<div class="two">
+<label class="f">Inflation % / yr<input type="number" step="any" data-s="sw.infl"></label>
+<label class="f">Cost-of-living change in new city %<input type="number" step="any" data-s="sw.col"></label>
+<label class="f">Switch premium you want %<input type="number" step="any" data-s="sw.prem"></label>
+<label class="f">Offer you have (₹ / yr)<input type="number" inputmode="numeric" data-s="sw.offer"></label>
+</div>
+</div>
+<div id="goal-sw" class="first-sm"></div>
+</div>
+<h3>Ways to build passive income</h3>
+<div class="card">
+<label class="f" style="max-width:320px">Passive income you want (₹ / month)<input type="number" inputmode="numeric" data-s="pi"></label>
+<div id="goal-pi"></div>
+</div>
+</section>
+
+<section class="view" id="v-schemes">
+<h2>Government schemes for you</h2>
+<p class="sub">Small savings rates for October–December 2026 (unchanged from last quarter; next review around 31 Dec). Fixed-term schemes lock today's rate for their full term.</p>
+<div id="sch-out"></div>
+</section>
+
+<section class="view" id="v-rates">
+<h2>Rates and markets</h2>
+<p class="sub">Snapshot researched from bank, government and market sources on 30 Nov 2026. This page can't fetch live prices; check the bank's site before you book.</p>
+<div id="mkt"></div>
+<h3>Fixed deposits, bank by bank — highest rate offered</h3>
+<div class="chips" id="fd-chips"></div>
+<div class="card"><div id="fd-out"></div></div>
+<h3>Recurring deposits</h3>
+<div class="card" id="rd-out"></div>
+<h3>Sources</h3>
+<ul class="src">
+<li><a href="https://www.businesstoday.in/personal-finance/investment/story/bank-fd-rates-set-to-rise-again-why-tightening-liquidity-could-benefit-depositors-570111-2026-11-29">Business Today — bank FD rates as of 25 Nov 2026</a></li>
+<li><a href="https://www.paisabazaar.com/fixed-deposit/">Paisabazaar — FD rates by tenure</a></li>
+<li><a href="https://www.outlookmoney.com/retirement/pension/small-savings-rates-unchanged-ppf-at-710-per-cent-nsc-at-770-per-cent">Outlook Money — small savings rates Oct–Dec 2026</a></li>
+<li><a href="https://www.businesstoday.in/personal-finance/story/small-savings-scheme-interest-rates-unchanged-for-q3-fy27-check-ppf-scss-ssy-rates-558892-2026-09-30">Business Today — Post Office deposit rates Q3 FY27</a></li>
+<li><a href="https://www.angelone.in/news/personal-finance/finance-minister-announces-small-savings-interest-rates-for-october-december-2026-quarter">Angel One — Post Office TD and RD rates</a></li>
+<li><a href="https://theprint.in/economy/indias-october-retail-inflation-breaches-rbis-6-ceiling-odds-of-december-repo-rate-hike-rise/3097181/">ThePrint — CPI inflation 6.09% in October 2026</a></li>
+<li><a href="https://indiainflation.com/rbi/repo-rate">RBI repo rate 5.50% and next MPC date</a></li>
+<li><a href="https://www.tribuneindia.com/news/business/govt-ratifies-8-25-epf-interest-rate-for-fy26-when-will-it-be-credited-to-your-account/">Tribune — EPF 8.25% for FY 2025-26</a></li>
+<li><a href="https://groww.in/gold-rates">Groww — gold rate 30 Nov 2026</a></li>
+<li><a href="https://www.thehawk.in/share-market-today/2026-11-27">Sensex and Nifty close, 27 Nov 2026</a></li>
+<li><a href="https://fortune.com/article/price-of-bitcoin-11-30-2026/">Fortune — Bitcoin price 30 Nov 2026</a></li>
+<li><a href="https://theprint.in/economy/rupee-rallies-for-4th-session-to-close-9-paise-higher-at-93-32-against-us-dollar/3103570/">ThePrint — rupee at 93.32 per dollar</a></li>
+</ul>
+</section>
+</main>
+<div class="wrap" style="padding:0 max(5vw,16px)"><div class="ad" data-ad="app-footer"></div></div>
+<footer><div class="wrap"><div><a class="brand" href="#home" style="font-size:16px"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#3ec9b6" stroke-width="2.5"/><path d="M16 5l4 11-4 11-4-11z" fill="#ff6b4a"/><path d="M16 16l4 0-4 11-4-11z" fill="#eef2f7" opacity=".9"/><circle cx="16" cy="16" r="2" fill="#0d1117"/></svg>Salary Compass</a><p style="max-width:56ch;margin:10px 0 0">An educational planning tool, not personalised investment advice. Returns are assumptions, not promises. Confirm rates and eligibility with the bank or post office before investing.</p></div><nav aria-label="Footer"><a href="#guides">Guides</a><a href="#about">About &amp; contact</a><a href="privacy.html">Privacy policy</a><a href="#rates">Sources</a></nav></div></footer>
+
+<script>
+{
+/* AdSense: paste your publisher ID (ca-pub-…) and the slot IDs from AdSense → Ads → By ad unit. Empty = no ads load. */
+const ADSENSE={client:'',slots:{'home-top':'','home-bottom':'','guide':'','app-footer':''}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const sum=a=>a.reduce((x,y)=>x+num(y),0);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const inr=x=>(x<0?'−':'')+'₹'+Math.round(Math.abs(x)).toLocaleString('en-IN');
+const short=x=>{const a=Math.abs(x),s=x<0?'−':'';if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')};
+const pc=(x,d=0)=>(x*100).toFixed(d)+'%';
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]};
+const TODAY=new Date(),NEXT=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,1);
+const NEXTNAME=NEXT.toLocaleString('en-IN',{month:'long',year:'numeric'});
+
+/* ---------- researched data, 30 Nov 2026 ---------- */
+const FD=[['SBI','Public',6.45,7.05,'444 days'],['Bank of Baroda','Public',6.85,7.35,'555 days'],['PNB','Public',6.80,7.30,'680 days'],['Indian Overseas Bank','Public',6.75,7.25,'444 days'],
+['HDFC Bank','Private',6.60,7.20,'3 yr 1 day – 10 yr'],['ICICI Bank','Private',6.60,7.20,'5 yr'],['Axis Bank','Private',6.60,7.35,'5 yr'],['Kotak Mahindra Bank','Private',6.80,7.55,'2 yr'],['Federal Bank','Private',6.80,7.40,'18 mo; 2–3 yr'],['South Indian Bank','Private',6.80,7.30,'30 mo'],['RBL Bank','Private',7.00,7.50,'18–60 mo'],['IDFC First Bank','Private',7.25,7.50,'500 days – 2 yr'],['IndusInd Bank','Private',7.25,7.85,'3 yr'],['Bandhan Bank','Private',7.45,7.95,'2 yr'],['Yes Bank','Private',7.50,8.00,'18 mo – <3 yr'],['DCB Bank','Private',7.75,8.25,'17–20 mo'],
+['AU Small Finance Bank','Small finance',7.40,7.90,'3 yr'],['Slice SFB','Small finance',7.75,7.75,'18–24 mo'],['Jana SFB','Small finance',8.00,8.30,'3 yr'],['Shivalik SFB','Small finance',8.00,8.25,'23–27 mo'],['Unity SFB','Small finance',8.00,8.50,'501 days'],['Utkarsh SFB','Small finance',8.10,8.50,'666 days'],['Ujjivan SFB','Small finance',8.10,8.60,'3 yr 1 day – 3.5 yr'],['Suryoday SFB','Small finance',8.25,8.50,'5 yr']];
+const BIG=['SBI','HDFC Bank','ICICI Bank','Axis Bank','Kotak Mahindra Bank','Bank of Baroda','PNB'];
+const RD=[['Post Office RD','6.70','5 yr','Government-backed, from ₹100 a month'],['Axis Bank','6.60','3 yr','Bank RDs pay the FD rate for the same tenure'],['HDFC Bank','6.55','3 yr','Same'],['ICICI Bank','6.55','3 yr','Same'],['IDBI Bank','6.35','3 yr','Same']];
+const MKT=[['CPI inflation','6.09%','Oct 2026 — above RBI\'s 6% upper band'],['RBI repo rate','5.50%','Raised 7 Oct; next decision 4 Dec'],['Nifty 50','25,607','27 Nov close, −1.07%'],['Sensex','83,339','27 Nov close, −1.17%'],['Gold 24K','₹1,27,850','per 10 g, 30 Nov'],['Bitcoin','~$59,300','30 Nov; −23% in a month'],['US dollar','~₹93.3','19 Nov close'],['EPF interest','8.25%','FY 2025-26']];
+const SCH=[
+{n:'Sukanya Samriddhi Yojana',r:'8.2%',t:'21 yr (pay in for 15)',tax:'Tax-free, 80C',lim:'₹250 – ₹1.5 L a year',who:'Parent of a girl under 10',el:s=>!!s.daughter},
+{n:'Senior Citizens Savings Scheme',r:'8.2%',t:'5 yr, paid quarterly',tax:'80C; interest taxable',lim:'Up to ₹30 L',who:'60+ (55+ retired)',el:s=>num(s.age)>=60},
+{n:'National Savings Certificate',r:'7.7%',t:'5 yr',tax:'80C; interest taxable',lim:'No upper limit',who:'Any resident',el:()=>true},
+{n:'Kisan Vikas Patra',r:'7.5%',t:'Doubles in 115 months',tax:'Taxable',lim:'No upper limit',who:'Any resident',el:()=>true},
+{n:'Post Office 5-yr Time Deposit',r:'7.5%',t:'5 yr',tax:'80C; taxable',lim:'No upper limit',who:'Any resident',el:()=>true},
+{n:'Post Office Monthly Income Scheme',r:'7.4%',t:'5 yr, paid monthly',tax:'Taxable',lim:'₹9 L single / ₹15 L joint',who:'Any resident',el:()=>true},
+{n:'Public Provident Fund',r:'7.1%',t:'15 yr',tax:'Tax-free (EEE), 80C',lim:'₹500 – ₹1.5 L a year',who:'Any resident',el:()=>true},
+{n:'Post Office 1/2/3-yr Time Deposit',r:'6.9 / 7.0 / 7.1%',t:'1–3 yr',tax:'Taxable',lim:'No upper limit',who:'Any resident',el:()=>true},
+{n:'Post Office Recurring Deposit',r:'6.7%',t:'5 yr',tax:'Taxable',lim:'From ₹100 a month',who:'Any resident',el:()=>true},
+{n:'EPF / Voluntary PF',r:'8.25%',t:'Till retirement',tax:'Tax-free within limits',lim:'VPF up to 100% of basic',who:'Salaried, EPFO-covered',el:()=>true},
+{n:'National Pension System',r:'Market-linked',t:'Till 60',tax:'Employer share deductible in both regimes',lim:'From ₹1,000 a year',who:'Age 18–70',el:s=>num(s.age)<70},
+{n:'Atal Pension Yojana',r:'Pension ₹1k–5k / mo',t:'Till 60',tax:'—',lim:'Small monthly amount',who:'Age 18–40, not an income-tax payer',el:s=>num(s.age)<=40},
+{n:'PM Jeevan Jyoti Bima',r:'₹2 L life cover',t:'Yearly',tax:'—',lim:'₹436 a year',who:'Age 18–50 with bank account',el:s=>num(s.age)<=50},
+{n:'PM Suraksha Bima',r:'₹2 L accident cover',t:'Yearly',tax:'—',lim:'₹20 a year',who:'Age 18–70 with bank account',el:s=>num(s.age)<=70}];
+const TYPES={'Index fund':'eq','Mutual fund':'eq','ELSS':'eq','Stocks':'eq','International fund':'eq','NPS':'eq','EPF':'epf','PPF':'ppf','SSY':'ppf','FD':'debt','RD':'debt','Bonds':'debt','Gold':'gold','Silver':'gold','Crypto':'crypto','Land / property':'land','Cash / savings':'cash','Other':'debt'};
+const CLR={cash:'#a7b3c4',loan:'#ff6b4a',eq:'#3ec9b6',ppf:'#7aa2ff',epf:'#a6bfff',debt:'#4f7bd9',gold:'#f2b84b',crypto:'#e879a8',land:'#9ccc65'};
+const CLN={cash:'Emergency fund',loan:'Debt payoff',eq:'Equity',ppf:'PPF / SSY',epf:'EPF',debt:'Fixed income',gold:'Gold',crypto:'Crypto',land:'Land'};
+
+/* ---------- state ---------- */
+const DEF={mode:'family',members:[{n:'Rahul',inc:120000},{n:'Priya',inc:45000}],age:32,risk:'moderate',regime:'new',c80:0,daughter:true,emerg:180000,
+exp:[['Rent',22000,'need'],['Electricity',2200,'need'],['Water & maintenance',1500,'need'],['Gas (LPG / PNG)',1100,'need'],['Mobile bills',900,'need'],['Internet & DTH',900,'need'],['School / tuition fees',6000,'need'],['Car fuel',5500,'need'],['Maid salary',4000,'need'],['Milk',2400,'need'],['Kitchen & groceries',12000,'need'],['Insurance premiums',3000,'need'],['Travel',4000,'want'],['Eating out & entertainment',5000,'want'],['Shopping & other',4000,'want']].map(([n,a,k])=>({n,a,k})),
+loans:[{n:'Plot loan',bal:1900000,rate:8.9,emi:21000},{n:'Car loan',bal:380000,rate:9.5,emi:11500},{n:'Credit card',bal:40000,rate:42,emi:6000}],
+inv:[{t:'EPF',n:'EPF (both)',val:610000,sip:7800},{t:'Index fund',n:'Nifty 50 index fund',val:420000,sip:10000},{t:'PPF',n:'PPF',val:180000,sip:4000},{t:'FD',n:'SBI FD',val:200000,sip:0},{t:'Gold',n:'Gold ETF',val:90000,sip:0},{t:'Stocks',n:'Direct stocks',val:150000,sip:0},{t:'Land / property',n:'Residential plot',val:2600000,sip:0}],
+nw:[['2026-05',1930000],['2026-06',1962000],['2026-07',2004000],['2026-08',2021000],['2026-09',2063000],['2026-10',2092000]].map(([d,v])=>({d,v})),
+set:{eq:12,debt:7,gold:9,crypto:15,land:6,hike:8,infl:6.09,swr:3.5,ef:6,adv:true},
+sw:{ctc:1800000,yrs:2,cntry:'in',infl:6.09,col:0,prem:20,offer:2150000},
+trim:15,goal:{n:'Family vacation',t:150000,m:10},pi:30000,sample:true};
+const KEY='salary-compass-v1';
+const fresh=()=>JSON.parse(JSON.stringify(DEF));
+const merge=o=>{const d=fresh();const s=Object.assign(d,o||{});s.set=Object.assign(fresh().set,o&&o.set);s.sw=Object.assign(fresh().sw,o&&o.sw);s.goal=Object.assign(fresh().goal,o&&o.goal);return s};
+let S;try{S=merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=fresh()}
+if(!Array.isArray(S.members))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const getP=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
+const setP=(p,v)=>{const ks=p.split('.');let o=S;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks[ks.length-1]]=v};
+
+/* ---------- core model ---------- */
+function totals(){
+ const inc=sum(S.members.map(m=>m.inc)),exp=sum(S.exp.map(e=>e.a)),need=sum(S.exp.filter(e=>e.k==='need').map(e=>e.a));
+ const emi=sum(S.loans.map(l=>l.emi)),committed=sum(S.inv.filter(i=>i.t!=='EPF').map(i=>i.sip));
+ const assets=sum(S.inv.map(i=>i.val))+num(S.emerg),debt=sum(S.loans.map(l=>l.bal));
+ return{inc,exp,need,want:exp-need,emi,committed,surplus:inc-exp-emi,free:inc-exp-emi-committed,assets,debt,nw:assets-debt};
+}
+const bestFD=kind=>FD.filter(f=>kind==='big'?BIG.includes(f[0]):kind==='sfb'?f[1]==='Small finance':true).sort((a,b)=>b[2]-a[2])[0];
+function advise(){
+ const T=totals(),out=[],notes=[];let left=Math.max(0,T.free);
+ const take=(k,what,where,why,amt,extra)=>{amt=Math.floor(clamp(amt,0,left)/100)*100;if(amt>=100){out.push(Object.assign({k,what,where,why,amt},extra||{}));left-=amt}return amt};
+ const efT=(T.exp+T.emi)*num(S.set.ef),gap=Math.max(0,efT-num(S.emerg));
+ if(gap>0){const a=take('cash','Build emergency fund','Sweep-in FD at your salary bank, or a liquid fund',`You hold ${short(num(S.emerg))} of a ${short(efT)} cushion (${num(S.set.ef)} months of expenses + EMIs).`,Math.min(gap,left*0.4));if(a)out[out.length-1].why+=` Full in about ${Math.ceil(gap/a)} months at this pace.`}
+ S.loans.filter(l=>num(l.rate)>=12&&num(l.bal)>0).sort((a,b)=>num(b.rate)-num(a.rate)).forEach(l=>take('loan','Prepay '+l.n,'Extra payment toward principal',`It costs ${num(l.rate)}% a year — clearing it is a guaranteed ${num(l.rate)}% return, which no safe investment matches.`,Math.min(num(l.bal),left*0.5),{ln:l.n}));
+ const fyLeft=((2-NEXT.getMonth()+12)%12)+1;
+ if(S.regime==='old'){const g80=Math.max(0,150000-num(S.c80));if(g80>0){const c=S.risk==='conservative';take(c?'ppf':'eq',c?'Tax saving: PPF':'Tax saving: ELSS fund',c?'PPF at post office or bank — 7.1% tax-free':'Low-cost ELSS fund, direct plan (3-yr lock-in)',`${inr(g80)} of 80C room left with ${fyLeft} months to go in this financial year.`,Math.min(g80/fyLeft,left*0.4))}}
+ else notes.push('You are on the new tax regime, so 80C products give no tax benefit — choose them only on their returns. Ask HR about employer NPS contribution, which is deductible under both regimes.');
+ if(S.daughter){const have=sum(S.inv.filter(i=>i.t==='SSY').map(i=>i.sip));take('ppf','Sukanya Samriddhi (SSY)','Post office or bank SSY account','8.2% tax-free and government-backed — the best-paying small savings scheme.',Math.min(Math.max(0,12500-have),left*0.2))}
+ if(left>=100){
+  const base=left,age=num(S.age);
+  const eqP=clamp({conservative:90-age,moderate:100-age,aggressive:110-age}[S.risk]??(100-age),20,85)/100;
+  const cryP={conservative:0,moderate:0.02,aggressive:0.05}[S.risk]||0,goldP=0.10;
+  const fx='The rupee has slid to about 93 per dollar this year; a global fund spreads currency risk.';
+  const sp={conservative:[['Nifty 50 index fund','Direct plan, expense ratio under 0.3%','Core holding: India\'s 50 largest companies at the lowest cost.',0.7],['Flexi-cap fund','Direct plan from a large, consistent fund house','A manager moves across large, mid and small caps for you.',0.3]],
+   moderate:[['Nifty 50 index fund','Direct plan, expense ratio under 0.3%','Core holding: India\'s 50 largest companies at the lowest cost.',0.45],['Flexi-cap fund','Direct plan from a large, consistent fund house','A manager moves across large, mid and small caps for you.',0.3],['Nifty Next 50 / midcap index','Direct-plan index fund','More growth and bigger swings; give it 7+ years.',0.15],['International index fund','US or global index fund / fund of funds',fx,0.1]],
+   aggressive:[['Nifty 50 index fund','Direct plan, expense ratio under 0.3%','Core holding at the lowest cost.',0.35],['Flexi-cap fund','Direct plan','Manager-led diversification.',0.2],['Mid & small-cap funds','Direct plans; SIP only, never lump-sum','Highest growth potential, can fall 30–40% in bad years.',0.25],['International index fund','US or global index fund',fx,0.1],['Direct stocks','Quality large caps through your demat','Only with research; keep any one stock under 5% of your portfolio.',0.1]]}[S.risk]||[];
+  sp.forEach(([w,wh,why,p])=>take('eq',w,wh,why,base*eqP*p));
+  take('gold','Gold','Gold ETF or gold fund, monthly','A 10% slice steadies the portfolio when shares fall. 24K is about ₹1.28 L per 10 g.',base*goldP);
+  if(cryP)take('crypto','Bitcoin, small slice','FIU-registered Indian exchange','Down about 23% in a month — only money you can afford to lose. Gains taxed at 30% plus 1% TDS.',base*cryP);
+  const ppfRoom=Math.max(0,12500-sum(S.inv.filter(i=>i.t==='PPF').map(i=>i.sip)));
+  take('ppf','PPF top-up','Your PPF account','7.1% tax-free (EEE), sovereign-backed; up to ₹1.5 L a year.',Math.min(ppfRoom,left*0.4));
+  const f=S.risk==='conservative'?bestFD('big'):bestFD('sfb');
+  if(left>=10000)take('debt','Fixed deposit ladder',`${f[0]} — ${f[2].toFixed(2)}% (${f[4]})`,S.risk==='conservative'?'Highest rate among the largest banks.':'Highest rate today; small finance banks are DICGC-insured up to ₹5 L per bank — stay under that.',left*0.5);
+  take('debt','Recurring deposit','Post Office RD — 6.7%, 5 yr','Government-backed; automates the remaining saving every month.',left);
+ }
+ const bigF=bestFD('big');
+ notes.unshift(`Inflation is 6.09% (Oct 2026). A ${bigF[2]}% FD at ${bigF[0]} earns about ${(bigF[2]*0.7).toFixed(1)}% after 30% tax — less than inflation. Keep FDs for safety and goals under 3 years, not for growth.`);
+ notes.push('RBI raised the repo rate to 5.50% on 7 Oct and decides again on 4 Dec; banks may lift FD rates as liquidity tightens. Prefer 1–2 year FDs or a ladder over locking 5 years today.');
+ notes.push('Nifty closed at 25,607 on 27 Nov after a 1% fall. Keep SIPs running through dips — monthly investing buys more units when prices are low.');
+ if(T.inc>0&&T.surplus/T.inc<0.2)notes.push(`You save ${pc(Math.max(0,T.surplus)/T.inc)} of income; 20% or more is a healthy target. See the trim plan on the Budget tab.`);
+ if(S.inv.some(i=>i.t==='Land / property')||T.nw>2500000)notes.push('Land: buy only with a down payment saved separately (RD or debt fund). Indian residential rents typically yield 2–4% a year, so property is mainly a bet on price growth.');
+ return{T,out,notes,left};
+}
+function cls(){const s=S.set;return{eq:[num(s.eq),17],debt:[num(s.debt),1.5],epf:[8.25,0.5],ppf:[7.1,0.5],gold:[num(s.gold),14],crypto:[num(s.crypto),65],land:[num(s.land),8],cash:[3.5,0.5]}}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+const gauss=r=>{let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+function simulate(years,N,det){
+ const P=cls(),K=Object.keys(P),A=advise(),T=A.T,v0={},c={};
+ K.forEach(k=>{v0[k]=0;c[k]=0});
+ S.inv.forEach(i=>{const k=TYPES[i.t]||'debt';v0[k]+=num(i.val);c[k]+=num(i.sip)});
+ v0.cash+=num(S.emerg);
+ let cashAmt=0;const extra={};
+ if(S.set.adv)A.out.forEach(o=>{if(o.k==='loan')extra[o.ln]=(extra[o.ln]||0)+o.amt;else if(o.k==='cash')cashAmt+=o.amt;else c[o.k]+=o.amt});
+ const gap=Math.max(0,(T.exp+T.emi)*num(S.set.ef)-num(S.emerg)),cashM=cashAmt?Math.ceil(gap/cashAmt):0;
+ const W=['eq','debt','ppf','gold','crypto'],w={};K.forEach(k=>w[k]=0);
+ const ws=W.reduce((s,k)=>s+c[k],0);if(ws>0)W.forEach(k=>w[k]=c[k]/ws);else{w.eq=0.6;w.debt=0.4}
+ const M=years*12,lb=new Float64Array(M+1),fr=new Float64Array(M+1);
+ const L=S.loans.map(l=>({b:num(l.bal),r:num(l.rate)/1200,p:num(l.emi)+(extra[l.n]||0)}));
+ lb[0]=L.reduce((s,l)=>s+l.b,0);
+ for(let m=1;m<=M;m++){let tb=0,f=0;L.forEach(l=>{if(l.b>0){const it=l.b*l.r,pay=Math.min(l.b+it,l.p);l.b=l.b+it-pay;if(l.b<1)l.b=0;f+=l.p-pay}else f+=l.p;tb+=l.b});lb[m]=tb;fr[m]=f}
+ const mu={},sg={};K.forEach(k=>{mu[k]=Math.log(1+P[k][0]/100)/12;sg[k]=P[k][1]/100/Math.sqrt(12)});
+ const g=1+num(S.set.hike)/100,R=rng(20261130),nw=[],liq=[];
+ for(let y=0;y<=years;y++){nw.push([]);liq.push([])}
+ for(let n=0;n<N;n++){
+  const v=Object.assign({},v0);
+  const rec=y=>{let s=0,l=0;K.forEach(k=>{s+=v[k];if(k!=='land')l+=v[k]});nw[y].push(s-lb[y*12]);liq[y].push(l)};
+  rec(0);
+  for(let m=1;m<=M;m++){
+   const gf=g**Math.floor((m-1)/12),red=fr[m]+(m>cashM?cashAmt*gf:0);
+   for(const k of K){const r=det?Math.exp(mu[k])-1:Math.exp(mu[k]-sg[k]*sg[k]/2+sg[k]*gauss(R))-1;v[k]=v[k]*(1+r)+c[k]*gf+(k==='cash'&&m<=cashM?cashAmt*gf:0)+red*w[k]}
+   if(m%12===0)rec(m/12);
+  }
+ }
+ return{nw,liq};
+}
+function regress(){
+ const pts=S.nw.filter(p=>/^\d{4}-\d{2}$/.test(p.d)).map(p=>{const[y,m]=p.d.split('-').map(Number);return[y*12+m-1,num(p.v)]}).sort((a,b)=>a[0]-b[0]);
+ if(pts.length<3)return null;
+ const n=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+ let sxy=0,sxx=0,syy=0;pts.forEach(([x,y])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;syy+=(y-my)**2});
+ if(!sxx)return null;
+ const b=sxy/sxx,a=my-b*mx,r2=syy?sxy*sxy/(sxx*syy):1,now=TODAY.getFullYear()*12+TODAY.getMonth();
+ return{b,r2,n,at:mo=>a+b*(now+mo)};
+}
+
+/* ---------- calculators ---------- */
+const RR=['r','Expected return (% a year)',12],YY=['y','Years',10];
+const sipFV=(p,r,n)=>{const i=r/1200;return i?p*((1+i)**n-1)/i*(1+i):p*n};
+const res=(inv,fv,y)=>({big:inr(fv),fv,bigL:'Maturity value',rows:[['Total invested',inr(inv)],['Gains',inr(fv-inv)]],bar:[inv,Math.max(0,fv-inv)],y});
+const CALC={
+sip:{n:'SIP',f:[['p','Monthly investment (₹)',10000],RR,YY],run:v=>res(v.p*v.y*12,sipFV(v.p,v.r,v.y*12),v.y)},
+step:{n:'Step-up SIP',f:[['p','Starting monthly SIP (₹)',10000],['s','Raise SIP every year by (%)',10],RR,YY],run:v=>{let b=0,inv=0,p=v.p;const i=v.r/1200;for(let m=0;m<v.y*12;m++){if(m&&m%12===0)p*=1+v.s/100;b=(b+p)*(1+i);inv+=p}return res(inv,b,v.y)}},
+lump:{n:'Lump-sum',f:[['p','One-time investment (₹)',500000],RR,YY],run:v=>res(v.p,v.p*(1+v.r/100)**v.y,v.y)},
+mf:{n:'Mutual fund',f:[['l','Lump-sum today (₹)',100000],['p','Monthly SIP (₹)',10000],RR,YY],run:v=>res(v.l+v.p*v.y*12,v.l*(1+v.r/100)**v.y+sipFV(v.p,v.r,v.y*12),v.y)},
+idx:{n:'Index fund',f:[['p','Monthly SIP (₹)',10000],['r','Market return before costs (%)',12],['e1','Index fund expense ratio (%)',0.2],['e2','Active fund expense ratio (%)',1],['a','Active fund beats market by (%)',0],['y','Years',15]],run:v=>{const a=sipFV(v.p,v.r-v.e1,v.y*12),b=sipFV(v.p,v.r+v.a-v.e2,v.y*12);return{big:inr(Math.abs(a-b)),bigL:a>=b?'Index fund ends ahead by':'Active fund ends ahead by',rows:[['Index fund value',inr(a)],['Active fund value',inr(b)],['Total invested',inr(v.p*v.y*12)]],bar:[a,b],barL:['Index','Active']}}},
+elss:{n:'ELSS',f:[['p','Invest each year (₹)',150000],RR,YY,['t','Your tax slab (%)',30]],run:v=>{let b=0;for(let k=0;k<v.y;k++)b=(b+v.p)*(1+v.r/100);const tax=Math.min(v.p,150000)*v.t/100*1.04;const o=res(v.p*v.y,b,v.y);o.extra=[['Tax saved a year (old regime, with cess)',inr(tax)],['Tax saved over the period',inr(tax*v.y)],['Lock-in','3 years for each instalment']];return o}},
+epf:{n:'EPF',f:[['b','Monthly basic + DA (₹)',50000],['a','Current age',30],['ra','Retirement age',58],['bal','Current EPF balance (₹)',0],['g','Salary increase a year (%)',7],['r','EPF interest (%)',8.25]],run:v=>{let b=v.bal,inv=0,basic=v.b;const n=Math.max(0,Math.round((v.ra-v.a)*12)),mc=x=>0.24*x-Math.min(0.0833*Math.min(x,15000),1250);for(let m=0;m<n;m++){if(m&&m%12===0)basic*=1+v.g/100;const c=mc(basic);b=(b+c)*(1+v.r/1200);inv+=c}const o=res(inv+v.bal,b,v.ra-v.a);o.bigL='EPF at retirement';o.extra=[['Into EPF each month now (you + employer)',inr(mc(v.b))]];return o}},
+ppf:{n:'PPF',f:[['p','Deposit each year (₹, max 1.5 L)',150000],['r','PPF rate (%)',7.1],['y','Years (15, extendable in blocks of 5)',15]],run:v=>{const p=Math.min(v.p,150000);let b=0;for(let k=0;k<v.y;k++)b=(b+p)*(1+v.r/100);return res(p*v.y,b,v.y)}},
+fd:{n:'FD',f:[['p','Deposit (₹)',100000],['r','Interest rate (%)',6.6],['y','Years',3],['t','Your tax slab (%)',30]],run:v=>{const fv=v.p*(1+v.r/400)**(4*v.y),o=res(v.p,fv,v.y),real=((1+v.r/100*(1-v.t/100))/(1+num(S.set.infl)/100)-1);o.extra=[['Interest after tax',inr((fv-v.p)*(1-v.t/100))],['Real return after tax and inflation',(real*100).toFixed(2)+'% a year']];return o}},
+rd:{n:'RD',f:[['p','Monthly deposit (₹)',5000],['r','Interest rate (%)',6.7],['y','Years',5]],run:v=>{const n=Math.round(v.y*12);let fv=0;for(let k=1;k<=n;k++)fv+=v.p*(1+v.r/400)**(k/3);return res(v.p*n,fv,v.y)}},
+ci:{n:'Compound interest',f:[['p','Principal (₹)',100000],['r','Interest rate (%)',8],YY,['f','Compounded times a year (1, 2, 4, 12)',4]],run:v=>{const f=Math.max(1,v.f);return res(v.p,v.p*(1+v.r/100/f)**(f*v.y),v.y)}},
+fv:{n:'Future value',f:[['pv','Amount you have today (₹)',100000],['pmt','Added every month (₹)',5000],['r','Return (% a year)',10],YY],run:v=>{const n=v.y*12,i=v.r/1200;return res(v.pv+v.pmt*n,v.pv*(1+i)**n+(i?v.pmt*((1+i)**n-1)/i:v.pmt*n),v.y)}},
+cagr:{n:'CAGR',f:[['a','Starting value (₹)',100000],['b','Ending value (₹)',250000],['y','Years',5]],run:v=>{const c=v.a>0&&v.y>0&&v.b>=0?(v.b/v.a)**(1/v.y)-1:0;return{big:(c*100).toFixed(2)+'%',bigL:'Compound annual growth rate',rows:[['Money multiplied',(v.a?v.b/v.a:0).toFixed(2)+'×'],['Absolute return',(v.a?(v.b/v.a-1)*100:0).toFixed(1)+'%'],['Real CAGR after '+num(S.set.infl)+'% inflation',(((1+c)/(1+num(S.set.infl)/100)-1)*100).toFixed(2)+'%']]}}},
+grat:{n:'Gratuity',f:[['s','Last basic + DA per month (₹)',60000],['y','Completed years of service',8],['m','Extra months worked after that',7]],run:v=>{const yrs=Math.floor(v.y)+(v.m>=6?1:0),g=Math.min(15*v.s*yrs/26,2000000),ok=v.y>=5;return{big:inr(ok?g:0),bigL:ok?'Gratuity payable':'Usually needs 5 years of service',rows:[['Years counted',String(yrs)],['Formula','15 × monthly salary × years ÷ 26'],['Cap used','₹20 lakh (Gratuity Act); check with HR for your employer\'s rules']]}}},
+infl:{n:'Inflation',f:[['c','Cost today (₹)',100000],['i','Inflation (% a year)',6.09],YY],run:v=>{const f=(1+v.i/100)**v.y;return{big:inr(v.c*f),bigL:`What it will cost in ${v.y} years`,rows:[['Today\'s '+inr(v.c)+' will buy what',inr(v.c/f)+' buys now'],['Prices rise by',((f-1)*100).toFixed(0)+'%']]}}},
+ret:{n:'Retirement',f:[['a','Current age',32],['ra','Retire at age',58],['le','Plan money till age',85],['e','Monthly expenses today (₹)',60000],['i','Inflation (%)',6],['pre','Return before retirement (%)',11],['post','Return after retirement (%)',7],['cur','Already saved for retirement (₹)',800000]],run:v=>{const n=Math.max(0,v.ra-v.a),R=Math.max(1,v.le-v.ra),eR=v.e*(1+v.i/100)**n,rr=(1+v.post/100)/(1+v.i/100)-1,rm=(1+rr)**(1/12)-1;const corpus=Math.abs(rm)<1e-9?eR*R*12:eR*(1-(1+rm)**(-R*12))/rm*(1+rm);const fc=v.cur*(1+v.pre/100)**n,gap=Math.max(0,corpus-fc),im=v.pre/1200,N=n*12;const sp=N?(im?gap*im/(((1+im)**N-1)*(1+im)):gap/N):gap;return{big:short(corpus),bigL:'Corpus needed at '+v.ra,rows:[['Monthly expenses at retirement',inr(eR)],['Your savings will grow to',short(fc)],['Shortfall',short(gap)],['Monthly SIP needed from now',inr(sp)]]}}},
+fire:{n:'FIRE',f:[['e','Monthly expenses today (₹)',60000],['s','Investments today (₹)',1500000],['m','Monthly investment (₹)',40000],['r','Expected return (%)',11],['i','Inflation (%)',6.09],['w','Safe withdrawal rate (%)',3.5]],run:v=>{const tgt=v.w>0?v.e*12/(v.w/100):Infinity,rr=(1+v.r/100)/(1+v.i/100)-1,rm=(1+rr)**(1/12)-1;let b=v.s,m=0;while(b<tgt&&m<720){b=b*(1+rm)+v.m;m++}return{big:m>=720?'60+ years':(m/12).toFixed(1)+' years',bigL:'Until you can stop working',rows:[['FIRE number in today\'s money',short(tgt)],['That is your yearly expenses ×',(100/v.w).toFixed(1)],['In rupees of that year',short(tgt*(1+v.i/100)**(m/12))],['Assumes',' your monthly investment rises with inflation']]}}},
+swp:{n:'SWP',f:[['c','Corpus (₹)',5000000],['w','Monthly withdrawal (₹)',30000],['r','Expected return (%)',8],['y','Years',20]],run:v=>{let b=v.c,tot=0,m=0;const i=(1+v.r/100)**(1/12)-1;for(;m<v.y*12;m++){b*=1+i;if(b<v.w){tot+=b;b=0;m++;break}b-=v.w;tot+=v.w}return{big:inr(b),bigL:'Balance left after '+v.y+' years',rows:[['Total withdrawn',inr(tot)],['Money lasts',b>0?'the full '+v.y+' years':(m/12).toFixed(1)+' years'],['Withdrawal that never touches capital',inr(v.c*i)+' a month']]}}},
+emi:{n:'Loan EMI',f:[['p','Loan amount (₹)',3000000],['r','Interest rate (%)',8.5],['y','Tenure (years)',20]],run:v=>{const i=v.r/1200,n=v.y*12,e=n?(i?v.p*i*(1+i)**n/((1+i)**n-1):v.p/n):0;return{big:inr(e),bigL:'Monthly EMI',rows:[['Total interest',inr(e*n-v.p)],['Total you repay',inr(e*n)]],bar:[v.p,e*n-v.p],barL:['Principal','Interest']}}}};
+let CK='sip';
+
+/* ---------- renderers ---------- */
+const opts=(list,cur)=>list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`}).join('');
+const ni=(l,i,f,v,lab)=>`<input type="number" inputmode="decimal" step="any" aria-label="${lab}" data-l="${l}" data-i="${i}" data-f="${f}" value="${num(v)}">`;
+const ti=(l,i,f,v,lab)=>`<input aria-label="${lab}" data-l="${l}" data-i="${i}" data-f="${f}" value="${esc(v)}">`;
+const del=(l,i)=>`<button class="x" data-del="${l}" data-i="${i}" aria-label="Remove">×</button>`;
+function rLists(){
+ $('#members').innerHTML=S.members.map((m,i)=>`<tr><td>${ti('members',i,'n',m.n,'Name')}</td><td>${ni('members',i,'inc',m.inc,'Monthly take-home')}</td><td>${S.members.length>1?del('members',i):''}</td></tr>`).join('');
+ $('#exp').innerHTML=S.exp.map((e,i)=>`<tr><td>${ti('exp',i,'n',e.n,'Expense')}</td><td>${ni('exp',i,'a',e.a,'Amount')}</td><td><select aria-label="Type" data-l="exp" data-i="${i}" data-f="k">${opts([['need','Need'],['want','Want']],e.k)}</select></td><td>${del('exp',i)}</td></tr>`).join('');
+ $('#loans').innerHTML=S.loans.map((l,i)=>`<tr><td>${ti('loans',i,'n',l.n,'Loan')}</td><td>${ni('loans',i,'bal',l.bal,'Outstanding')}</td><td>${ni('loans',i,'rate',l.rate,'Rate')}</td><td>${ni('loans',i,'emi',l.emi,'EMI')}</td><td>${del('loans',i)}</td></tr>`).join('')||'<tr><td colspan="5" class="small">No loans — nice.</td></tr>';
+ $('#inv').innerHTML=S.inv.map((v,i)=>`<tr><td><select aria-label="Type" data-l="inv" data-i="${i}" data-f="t">${opts(Object.keys(TYPES),v.t)}</select></td><td>${ti('inv',i,'n',v.n,'Name')}</td><td>${ni('inv',i,'val',v.val,'Current value')}</td><td>${ni('inv',i,'sip',v.sip,'Monthly SIP')}</td><td>${del('inv',i)}</td></tr>`).join('')||'<tr><td colspan="5" class="small">Add what you own — FDs, funds, EPF, gold, land.</td></tr>';
+ const nw=[...S.nw].sort((a,b)=>a.d<b.d?-1:1);
+ $('#nw-list').innerHTML=nw.length?`<table style="margin-top:12px"><thead><tr><th>Month</th><th class="n">Net worth</th><th></th></tr></thead><tbody>${nw.map(p=>`<tr><td>${esc(p.d)}</td><td class="n">${inr(num(p.v))}</td><td><button class="x" data-delnw="${esc(p.d)}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="small">No entries yet.</p>';
+ $$('[data-s]').forEach(el=>{const v=getP(el.dataset.s);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
+ $('#banner').innerHTML=S.sample?`<div class="banner"><span>You're looking at a sample family. Replace the figures with yours, or start from zero.</span><span class="row" style="margin:0"><button data-act="blank">Start blank</button><button data-act="keep">Keep and edit</button></span></div>`:'';
+}
+function rPlan(){
+ const A=advise(),T=A.T,tot=A.out.reduce((s,o)=>s+o.amt,0);let h='<div class="card">';
+ if(T.free<=0){
+  const w=[...S.exp].sort((a,b)=>num(b.a)-num(a.a)).slice(0,3);
+  h+=`<p class="lede">Money left to invest in ${NEXTNAME}</p><div class="big bad">${inr(T.free)}</div><p>Expenses (${inr(T.exp)}), EMIs (${inr(T.emi)}) and existing SIPs (${inr(T.committed)}) take more than your ${inr(T.inc)} take-home. Before investing more, look at your largest costs: ${w.map(e=>esc(e.n)+' '+inr(num(e.a))).join(', ')}. Pause SIPs only as a last resort; never skip EMIs.</p>`;
+ }else{
+  const by={};A.out.forEach(o=>by[o.k]=(by[o.k]||0)+o.amt);
+  h+=`<p class="lede">Put this to work in ${NEXTNAME}</p><div class="big">${inr(tot)}</div><p style="margin:0">From ${inr(T.inc)} take-home, after ${inr(T.exp)} expenses, ${inr(T.emi)} EMIs and ${inr(T.committed)} of SIPs you already run.</p>
+  <div class="strip">${Object.entries(by).map(([k,a])=>`<i style="width:${a/tot*100}%;background:${CLR[k]}" title="${CLN[k]}"></i>`).join('')}</div>
+  <div class="legend">${Object.entries(by).map(([k,a])=>`<span><i class="dot" style="background:${CLR[k]}"></i>${CLN[k]} ${pc(a/tot,a/tot<0.01?1:0)}</span>`).join('')}</div>
+  <table class="stack" style="margin-top:14px"><thead><tr><th>Do this</th><th>Where</th><th class="n">Amount</th></tr></thead><tbody>${A.out.map(o=>`<tr><td><b>${esc(o.what)}</b><span class="why">${esc(o.why)}</span></td><td>${esc(o.where)}</td><td class="n"><b>${inr(o.amt)}</b></td></tr>`).join('')}</tbody></table>`;
+  if(S.mode!=='single'&&S.members.length>1&&T.inc>0)h+=`<h3>Who puts in what</h3><p class="small" style="margin-top:-4px">Split in proportion to take-home pay${S.mode==='group'?' — each member\'s share of the pooled investment':''}.</p><table><thead><tr><th>Member</th><th class="n">Share</th><th class="n">Invests</th></tr></thead><tbody>${S.members.map(m=>`<tr><td>${esc(m.n)}</td><td class="n">${pc(num(m.inc)/T.inc)}</td><td class="n">${inr(tot*num(m.inc)/T.inc)}</td></tr>`).join('')}</tbody></table>`;
+ }
+ h+='</div><div class="card"><h3 style="margin-top:0">Read before you invest</h3>'+A.notes.map(n=>`<div class="note">${esc(n)}</div>`).join('')+'</div>';
+ $('#plan-out').innerHTML=h;
+}
+function rBudget(){
+ const T=totals(),sr=T.inc?Math.max(0,T.surplus)/T.inc:0;
+ const meter=(l,v,t)=>`<div class="meter"><span>${l}</span><div class="bar"><i style="width:${clamp(v*100,0,100)}%;background:${l==='Savings'?(v>=t?'var(--ok)':'var(--bad)'):(v>t?'var(--bad)':'var(--teal)')}"></i><s style="left:${t*100}%"></s></div><span class="n">${pc(v)}</span></div>`;
+ $('#budget-out').innerHTML=`<div class="kpis"><div class="kpi"><span>Take-home</span><b>${inr(T.inc)}</b></div><div class="kpi"><span>Expenses</span><b>${inr(T.exp)}</b></div><div class="kpi"><span>EMIs</span><b>${inr(T.emi)}</b></div><div class="kpi"><span>Left after both</span><b class="${T.surplus<0?'bad':''}">${inr(T.surplus)}</b></div><div class="kpi"><span>Savings rate</span><b class="${sr>=0.2?'ok':'bad'}">${pc(sr)}</b></div></div>
+ <div class="card" style="margin-bottom:24px"><b>50 / 30 / 20 check</b> <span class="small">— line marks the target</span>${meter('Needs + EMIs',T.inc?(T.need+T.emi)/T.inc:0,0.5)}${meter('Wants',T.inc?T.want/T.inc:0,0.3)}${meter('Savings',sr,0.2)}</div>`;
+ const tr=num(S.trim)/100,cut=T.want*tr,i=num(S.set.eq);
+ const g=S.goal,n=Math.max(1,Math.round(num(g.m)));let f=0;for(let k=1;k<=n;k++)f+=(1+6.7/400)**(k/3);
+ const top=[...S.exp].sort((a,b)=>num(b.a)-num(a.a)).slice(0,3);
+ $('#save-out').innerHTML=`<div class="card"><h3 style="margin-top:0">Savings plan</h3><label class="f">Trim wants by (%)<input type="number" step="any" data-s="trim" value="${num(S.trim)}"></label>
+ <p>Cutting wants by ${pc(tr)} frees <b>${inr(cut)}</b> a month. Invested at ${i}% that becomes <b>${short(sipFV(cut,i,60))}</b> in 5 years and <b>${short(sipFV(cut,i,120))}</b> in 10.</p>
+ <p class="small">Your biggest costs: ${top.map(e=>esc(e.n)+' '+inr(num(e.a))).join(' · ')}. Renegotiate rent at renewal, buy groceries monthly in bulk, move mobile and internet to annual plans, and pool car trips.</p></div>
+ <div class="card"><h3 style="margin-top:0">Save for a goal</h3><label class="f">Goal<input data-s="goal.n" value="${esc(g.n)}"></label><div class="two"><label class="f">Amount (₹)<input type="number" data-s="goal.t" value="${num(g.t)}"></label><label class="f">In months<input type="number" data-s="goal.m" value="${num(g.m)}"></label></div>
+ <p>Put <b>${inr(num(g.t)/f)}</b> a month in a recurring deposit (Post Office RD pays 6.7%) to reach ${esc(g.n)} on time.</p></div>`;
+ const L=S.loans.filter(l=>num(l.bal)>0).map(l=>{const r=num(l.rate)/1200,B=num(l.bal),E=num(l.emi);let m=null,int=null;if(E>B*r){m=r?-Math.log(1-r*B/E)/Math.log(1+r):B/E;int=m*E-B}return{...l,m,int}}).sort((a,b)=>num(b.rate)-num(a.rate));
+ $('#loan-out').innerHTML=L.length?`<h3>Payoff order — highest rate first</h3><table class="stack"><thead><tr><th>Loan</th><th class="n">Rate</th><th class="n">Time left</th><th class="n">Interest still to pay</th></tr></thead><tbody>${L.map(l=>`<tr><td>${esc(l.n)}</td><td class="n">${num(l.rate)}%</td><td class="n ${l.m===null?'bad':''}">${l.m===null?'EMI below interest':Math.floor(l.m/12)+' yr '+Math.ceil(l.m%12)+' mo'}</td><td class="n">${l.int===null?'—':inr(l.int)}</td></tr>`).join('')}</tbody></table><p class="small">Any spare money goes to the top loan first. Home loans under ~9% can run alongside investing; anything above 12% should go first.</p>`:'';
+}
+function rPort(){
+ const T=totals(),by={};S.inv.forEach(i=>{const k=TYPES[i.t]||'debt';by[k]=(by[k]||0)+num(i.val)});by.cash=(by.cash||0)+num(S.emerg);
+ const ta=Object.values(by).reduce((a,b)=>a+b,0)||1;
+ $('#port-out').innerHTML=`<div class="kpis"><div class="kpi"><span>Assets</span><b>${short(T.assets)}</b></div><div class="kpi"><span>Loans</span><b>${short(T.debt)}</b></div><div class="kpi"><span>Net worth</span><b class="${T.nw<0?'bad':''}">${short(T.nw)}</b></div><div class="kpi"><span>Added each month</span><b>${inr(sum(S.inv.map(i=>i.sip)))}</b></div></div>
+ <div class="card" style="margin-bottom:16px"><b>Asset mix</b>${Object.entries(by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="meter"><span>${CLN[k]}</span><div class="bar"><i style="width:${v/ta*100}%;background:${CLR[k]}"></i></div><span class="n">${pc(v/ta)}</span></div>`).join('')}</div>`;
+ $('#bk').value=JSON.stringify(S);
+}
+let FAN=null;
+function rForecast(){
+ const D=simulate(10,400,false),inf=1+num(S.set.infl)/100,R=regress(),T=totals();
+ const yr=y=>({p10:q(D.nw[y],0.1),p50:q(D.nw[y],0.5),p90:q(D.nw[y],0.9)});
+ const y5=yr(5),y10=yr(10),cr=D.nw[10].filter(x=>x>=1e7).length/D.nw[10].length;
+ FAN={p10:[],p50:[],p90:[],real:[],reg:R?[]:null};
+ for(let y=0;y<=10;y++){const o=yr(y);FAN.p10.push(o.p10);FAN.p50.push(o.p50);FAN.p90.push(o.p90);FAN.real.push(o.p50/inf**y);if(R)FAN.reg.push(y?R.at(y*12):T.nw)}
+ $('#fc-kpis').innerHTML=`<div class="kpis"><div class="kpi"><span>Today</span><b>${short(T.nw)}</b></div><div class="kpi"><span>In 5 years (median)</span><b>${short(y5.p50)}</b><span>${short(y5.p10)} – ${short(y5.p90)}</span></div><div class="kpi"><span>In 10 years (median)</span><b>${short(y10.p50)}</b><span>${short(y10.p10)} – ${short(y10.p90)}</span></div><div class="kpi"><span>10 years, in today's money</span><b>${short(y10.p50/inf**10)}</b></div><div class="kpi"><span>Chance of ₹1 crore by year 10</span><b>${pc(cr)}</b></div></div>`;
+ $('#fc-reg').innerHTML=`<div class="card"><h3 style="margin-top:0">What your own history says</h3>${R?`<p>A linear regression on your ${R.n} logged months shows net worth rising <b>${inr(R.b)}</b> a month (fit R² ${R.r2.toFixed(2)}). Continuing that straight line gives <b>${short(R.at(60))}</b> in 5 years and <b>${short(R.at(120))}</b> in 10.</p><p class="small">The trend line ignores compounding and salary hikes, so it usually sits below the simulation. If it sits far below, your real saving is lagging the plan.</p>`:'<p>Log at least three months on the Portfolio tab and a trend model trained on your real numbers appears here.</p>'}</div>`;
+ drawFan();
+}
+function drawFan(){
+ const s=$('#fan');if(!s||!FAN)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const sm=W<520,pl=sm?52:70,pr=14,pt=14,pb=30;
+ const all=FAN.p90.concat(FAN.p10,FAN.reg||[]),mx=Math.max(...all,1)*1.05,mn=Math.min(0,...all);
+ const X=i=>pl+(W-pl-pr)*i/10,Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
+ const raw=(mx-mn)/4,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(m=>m*mag).find(x=>x>=raw);
+ let g='';for(let v=Math.ceil(mn/st)*st;v<=mx;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${short(v).replace('₹','')}</text>`;
+ for(let i=0;i<=10;i+=sm?2:1)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${i?TODAY.getFullYear()+i:'Now'}</text>`;
+ const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+ const band=line(FAN.p90)+' '+FAN.p10.map((v,i)=>[i,v]).reverse().map(([i,v])=>'L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')+'Z';
+ g+=`<path d="${band}" fill="var(--teal)" opacity=".2"/><path d="${line(FAN.real)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="2 5"/>`;
+ if(FAN.reg)g+=`<path d="${line(FAN.reg)}" fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+ g+=`<path d="${line(FAN.p50)}" fill="none" stroke="var(--teal)" stroke-width="3"/><circle cx="${X(10)}" cy="${Y(FAN.p50[10])}" r="5" fill="var(--teal)"/><text x="${X(10)-8}" y="${Y(FAN.p50[10])-10}" text-anchor="end" font-size="13" font-weight="600" fill="currentColor">${short(FAN.p50[10])}</text>`;
+ s.style.color='var(--ink)';s.innerHTML=g;
+}
+function rGoals(){
+ const T=totals(),D=simulate(40,1,true),g=1+num(S.set.hike)/100,inf=1+num(S.set.infl)/100,swr=num(S.set.swr)/100,age=num(S.age);
+ let yr=null,yh=null,fi=null;const rows=[];
+ for(let y=0;y<=40;y++){const pm=D.liq[y][0]*swr/12,sal=T.inc*inf**y,ex=T.exp*inf**y;if(yr===null&&pm>=sal&&sal>0)yr=y;if(yh===null&&pm>=T.inc*g**y&&T.inc>0)yh=y;if(fi===null&&pm>=ex&&ex>0)fi=y;if(y%5===0)rows.push([y,D.liq[y][0],pm,sal])}
+ const Y0=TODAY.getFullYear();
+ $('#goal-rep').innerHTML=`<div class="grid2b"><div class="card"><p class="lede">Your investments replace your salary in</p><div class="big">${yr===null?'40+ years':yr+' years'}</div><p style="margin:0">${yr===null?'At today\'s pace your portfolio\'s safe income doesn\'t reach your inflation-adjusted pay within 40 years. Raise your monthly investing or the step-up each year.':`Around ${Y0+yr}, at age ${age+yr}: a ${pc(swr,1)} yearly withdrawal from your investments pays what you earn today, adjusted for ${num(S.set.infl)}% inflation.`}</p>
+ <p class="small">Covers your household expenses (financial independence) in <b>${fi===null?'40+ years':fi+' years — age '+(age+fi)}</b>. Matches a salary that also keeps getting ${num(S.set.hike)}% hikes in <b>${yh===null?'40+ years':yh+' years'}</b>. Withdrawal rate<input type="number" step="any" data-s="set.swr" value="${num(S.set.swr)}" style="width:90px;margin-left:8px;display:inline-block" aria-label="Safe withdrawal rate">%</p></div>
+ <div class="card"><table><thead><tr><th>Year</th><th class="n">Investments</th><th class="n">Passive / mo</th><th class="n">Today's pay, inflated</th></tr></thead><tbody>${rows.filter(r=>r[0]<=Math.max(15,(yr??35)+5)).map(([y,c,p,s])=>`<tr><td>${Y0+y} <span class="small">age ${age+y}</span></td><td class="n">${short(c)}</td><td class="n ${p>=s?'ok':''}">${short(p)}</td><td class="n">${short(s)}</td></tr>`).join('')}</tbody></table><p class="small">Excludes land. Uses expected returns without market swings.</p></div></div>`;
+ const w=S.sw,i=num(w.infl)/100,be=num(w.ctc)*(1+i)**num(w.yrs)*(1+num(w.col)/100),lo=be*(1+num(w.prem)/100),hi=be*(1+(num(w.prem)+10)/100),of=num(w.offer),rr=be?of/be-1:0;
+ $('#goal-sw').innerHTML=`<div class="card"><p class="lede">Ask for at least</p><div class="big">${short(lo)}</div><p style="margin:0">Target range ${short(lo)} – ${short(hi)} a year.</p>
+ <table style="margin-top:12px"><tbody><tr><td>Just to stand still (inflation${num(w.col)?' + city cost':''})</td><td class="n">${short(be)}</td></tr><tr><td>Plus one more year of inflation</td><td class="n">${short(be*(1+i))}</td></tr>${of?`<tr><td>Your offer of ${short(of)} is a real raise of</td><td class="n ${rr>=0?'ok':'bad'}"><b>${pc(rr,1)}</b></td></tr>`:''}</tbody></table>
+ <p class="small">${num(w.yrs)} year(s) at ${pc(i,2)} inflation has eaten ${pc(1-1/(1+i)**num(w.yrs),1)} of your pay's buying power. Compare fixed pay, not CTC padding like gratuity or one-time bonuses.</p></div>`;
+ const t=num(S.pi)*12,P=[['Senior Citizens Savings Scheme',8.2,'Govt','Age 60+; max ₹30 L, paid quarterly'],['Small finance bank FD, monthly payout',8.0,'Low','Stay under ₹5 L per bank for DICGC cover'],['Post Office Monthly Income Scheme',7.4,'Govt','Max ₹9 L single / ₹15 L joint'],['REITs and InvITs*',6.5,'Medium','Listed rent and infrastructure income; payouts vary'],['Large-bank FD, monthly payout',6.4,'Low','Fully liquid, fully taxable'],['Mutual fund SWP (equity / hybrid)',num(S.set.swr),'Medium','Withdraw at the safe rate; corpus keeps growing'],['Rental property*',3,'Medium','Typical 2–4% gross yield; maintenance and vacancy extra'],['Dividend stocks / funds*',1.5,'Medium','Low yield, but payouts tend to grow']];
+ $('#goal-pi').innerHTML=`<table class="stack"><thead><tr><th>Source</th><th class="n">Yield</th><th class="n">Capital needed</th><th>Risk</th><th>Note</th></tr></thead><tbody>${P.map(([n,y,r,no])=>`<tr><td>${n}</td><td class="n">${y}%</td><td class="n"><b>${short(y?t/(y/100):0)}</b></td><td>${r}</td><td class="small">${no}</td></tr>`).join('')}</tbody></table><p class="small">* Typical ranges, not live quotes. Income without capital: freelancing or consulting in your field, teaching or online courses, a YouTube channel or newsletter, selling templates or digital products, renting out a parking spot, room or car.</p>`;
+}
+function rSchemes(){
+ const el=SCH.filter(x=>x.el(S));
+ $('#sch-out').innerHTML=`<div class="card"><table class="stack"><thead><tr><th>Scheme</th><th class="n">Rate / benefit</th><th>Term</th><th>Tax</th><th>Limit</th><th>For you?</th></tr></thead><tbody>${SCH.map(x=>{const ok=x.el(S);return`<tr><td><b>${x.n}</b><span class="why">${x.who}</span></td><td class="n">${x.r}</td><td>${x.t}</td><td>${x.tax}</td><td>${x.lim}</td><td><span class="tag ${ok?'y':''}">${ok?'Eligible':'Not eligible'}</span></td></tr>`}).join('')}</tbody></table>
+ <p class="small">Eligibility uses your age (${num(S.age)})${S.daughter?' and your daughter under 10':''} from This month. ${S.regime==='new'?'On the new tax regime, 80C benefits don\'t apply.':'On the old regime, SSY, PPF, NSC, SCSS and the 5-year TD count toward 80C.'} ${el.length} of ${SCH.length} fit you.</p></div>`;
+}
+let FDF='All';
+function rRates(){
+ $('#mkt').innerHTML='<div class="kpis">'+MKT.map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('')+'</div>';
+ $('#fd-chips').innerHTML=['All','Public','Private','Small finance'].map(x=>`<button data-fd="${x}" aria-pressed="${x===FDF}">${x==='Small finance'?'Small finance banks':x}</button>`).join('');
+ const L=FD.filter(f=>FDF==='All'||f[1]===FDF).sort((a,b)=>b[2]-a[2]);
+ $('#fd-out').innerHTML=`<table class="stack"><thead><tr><th>Bank</th><th>Type</th><th class="n">Regular</th><th class="n">Senior</th><th>Tenure for top rate</th></tr></thead><tbody>${L.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td class="n"><b>${f[2].toFixed(2)}%</b></td><td class="n">${f[3].toFixed(2)}%</td><td>${f[4]}</td></tr>`).join('')}</tbody></table><p class="small">Rates as of 25 Nov 2026. Deposits in every bank, including small finance banks, are insured by DICGC up to ₹5 lakh per depositor per bank.</p>`;
+ $('#rd-out').innerHTML=`<table class="stack"><thead><tr><th>Where</th><th class="n">Rate</th><th>Tenure</th><th>Note</th></tr></thead><tbody>${RD.map(r=>`<tr><td><b>${r[0]}</b></td><td class="n">${r[1]}%</td><td>${r[2]}</td><td class="small">${r[3]}</td></tr>`).join('')}</tbody></table>`;
+}
+function rCalcChips(){$('#calc-chips').innerHTML=Object.entries(CALC).map(([k,c])=>`<button data-calc="${k}" aria-pressed="${k===CK}">${c.n}</button>`).join('')}
+function rCalcForm(){const c=CALC[CK];$('#calc-form').innerHTML=`<h3 style="margin-top:0">${c.n} calculator</h3>`+c.f.map(([k,l,d])=>`<label class="f">${l}<input type="number" step="any" inputmode="decimal" id="c-${k}" value="${d}"></label>`).join('');rCalc()}
+function rCalc(){
+ const c=CALC[CK],v={};c.f.forEach(([k])=>{v[k]=num($('#c-'+k).value)});const r=c.run(v),rows=(r.rows||[]).concat(r.extra||[]);
+ if(r.y&&r.fv)rows.push([`In today's money (${num(S.set.infl)}% inflation)`,inr(r.fv/(1+num(S.set.infl)/100)**r.y)]);
+ const b=r.bar,bl=r.barL||['Invested','Gains'],bt=b?(b[0]+b[1])||1:1;
+ $('#calc-out').innerHTML=`<div class="card"><p class="lede">${esc(r.bigL)}</p><div class="big" style="white-space:normal">${r.big}</div>${b?`<div class="strip"><i style="width:${b[0]/bt*100}%;background:var(--teal)"></i><i style="width:${b[1]/bt*100}%;background:var(--pink)"></i></div><div class="legend"><span><i class="dot" style="background:var(--teal)"></i>${bl[0]} ${short(b[0])}</span><span><i class="dot" style="background:var(--pink)"></i>${bl[1]} ${short(b[1])}</span></div>`:''}<table style="margin-top:12px"><tbody>${rows.map(([a,x])=>`<tr><td>${esc(a)}</td><td class="n">${esc(x)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function refresh(){rPlan();rBudget();rPort();rGoals();rSchemes();if(cur()==='forecast')rForecast();else FDIRTY=true}
+let FDIRTY=true,tm=0;
+const changed=()=>{save();clearTimeout(tm);tm=setTimeout(refresh,150)};
+
+/* ---------- routing & events ---------- */
+const APPV=['plan','budget','portfolio','forecast','calculators','goals','schemes','rates'],VIEWS=APPV.concat(['home','guides','guide-ppf-elss','guide-fd-ladder','guide-emergency-fund','about']);
+const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'home'};
+let LASTV='';
+function route(){const v=cur();document.body.classList.toggle('app',APPV.includes(v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(LASTV&&LASTV!==v)scrollTo(0,0);LASTV=v;pushAds();$$('nav.tabs a,.toplinks a:not(.cta)').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(v==='forecast'&&FDIRTY){FDIRTY=false;requestAnimationFrame(rForecast)}else if(v==='forecast')requestAnimationFrame(drawFan)}
+addEventListener('hashchange',route);
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.s){const p=t.dataset.s;setP(p,t.type==='checkbox'?t.checked:t.type==='number'?num(t.value):t.value);
+  if(p==='sw.cntry'&&t.value==='in'){S.sw.infl=6.09;const x=$('[data-s="sw.infl"]');if(x)x.value=6.09}changed()}
+ else if(t.dataset.l){const it=S[t.dataset.l][+t.dataset.i];if(it){it[t.dataset.f]=t.type==='number'?num(t.value):t.value;changed()}}
+ else if(t.closest('#calc-form'))rCalc();
+ else if(t.closest('.quick'))rQuick();
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.add){const n={members:{n:'Member '+(S.members.length+1),inc:0},exp:{n:'New expense',a:0,k:'need'},loans:{n:'New loan',bal:0,rate:10,emi:0},inv:{t:'Mutual fund',n:'',val:0,sip:0}}[d.add];S[d.add].push(n);rLists();changed()}
+ else if(d.del){S[d.del].splice(+d.i,1);rLists();changed()}
+ else if(d.delnw){S.nw=S.nw.filter(p=>p.d!==d.delnw);rLists();changed()}
+ else if(d.calc){CK=d.calc;rCalcChips();rCalcForm()}
+ else if(d.fd){FDF=d.fd;rRates()}
+ else if(d.act==='keep'){S.sample=false;rLists();save()}
+ else if(d.act==='blank'){S=merge({mode:'single',members:[{n:'Me',inc:0}],exp:fresh().exp.map(x=>Object.assign(x,{a:0})),loans:[],inv:[],nw:[],emerg:0,daughter:false,sample:false});rLists();changed()}
+ else if(b.id==='nw-log'){const m=$('#nw-month').value;if(!/^\d{4}-\d{2}$/.test(m))return;S.nw=S.nw.filter(p=>p.d!==m);S.nw.push({d:m,v:Math.round(totals().nw)});rLists();changed()}
+ else if(b.id==='bk-copy'){$('#bk').value=JSON.stringify(S);const done=()=>$('#bk-msg').textContent='Copied.';try{navigator.clipboard.writeText($('#bk').value).then(done,()=>{$('#bk').select();$('#bk-msg').textContent='Selected — press Ctrl/Cmd+C.'})}catch(_){$('#bk').select()}}
+ else if(b.id==='bk-load'){try{const o=JSON.parse($('#bk').value);if(!o||!Array.isArray(o.members))throw 0;S=merge(o);S.sample=false;rLists();changed();$('#bk-msg').textContent='Restored.'}catch(_){$('#bk-msg').textContent='That text is not a valid backup.'}}
+});
+$('#nw-month').value=TODAY.toISOString().slice(0,7);
+const ro=new ResizeObserver(()=>drawFan());ro.observe($('#fan'));
+function rQuick(){
+ const sal=num($('#q-s').value),c=num($('#q-c').value),a=num($('#q-a').value)||30,f=Math.max(0,sal-c);
+ if(!sal){$('#q-out').innerHTML='<p class="lede">Enter your take-home pay to see a split.</p>';return}
+ if(!f){$('#q-out').innerHTML=`<p class="lede">Free to invest each month</p><div class="big bad">₹0</div><p>Your fixed costs use all of your pay. The <a href="#budget">budget tool</a> shows where to trim.</p>`;return}
+ const eq=clamp(100-a,20,85)/100*0.75,P=[['Emergency fund','cash',0.2,'Sweep-in FD or liquid fund'],['Equity SIPs','eq',eq,'Nifty 50 index + flexi-cap fund'],['Gold','gold',0.08,'Gold ETF, monthly'],['Safe returns','debt',Math.max(0,0.72-eq),'PPF 7.1% tax-free, best FD, RD']];
+ $('#q-out').innerHTML=`<p class="lede">Free to invest every month</p><div class="big">${inr(f)}</div><p class="small" style="margin:0">${pc(f/sal)} of your pay. A starting split for age ${a}:</p><div class="strip">${P.map(p=>`<i style="width:${p[2]*100}%;background:${CLR[p[1]]}"></i>`).join('')}</div><div class="qlist">${P.map(p=>`<div style="--c:${CLR[p[1]]}"><span>${p[0]}</span><b>${inr(Math.floor(f*p[2]/100)*100)}</b><span>${p[3]}</span></div>`).join('')}</div><p class="small">The full planner adjusts for loans, tax regime, existing SIPs and family members.</p>`;
+}
+function rTicker(){const big=bestFD('big'),top=bestFD('any');$('#ticker').innerHTML=[['CPI inflation','6.09%','October 2026'],['RBI repo rate','5.50%','Next decision 4 Dec'],['Best bank FD',top[2].toFixed(2)+'%',top[0]],['Best large-bank FD',big[2].toFixed(2)+'%',big[0]],['PPF','7.1%','Tax-free'],['SSY / SCSS','8.2%','Govt-backed'],['Gold 24K','₹1.28 L','per 10 g']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><span>${esc(c)}</span></div>`).join('')}
+const PUSHED=new Set();
+function pushAds(){if(!ADSENSE.client)return;$$('.view.on .ad, body > .wrap .ad').forEach(d=>{const id=ADSENSE.slots[d.dataset.ad];if(!id||PUSHED.has(d))return;PUSHED.add(d);d.classList.add('on');d.innerHTML=`<span class="small">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADSENSE.client)}" data-ad-slot="${esc(id)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}})}
+if(ADSENSE.client){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADSENSE.client);document.head.appendChild(sc)}
+rLists();rCalcChips();rCalcForm();rRates();rQuick();rTicker();refresh();route();
+}
+</script>
+</body>
+</html>
